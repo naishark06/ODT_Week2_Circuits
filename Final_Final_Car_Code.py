@@ -24,13 +24,13 @@ enb_left = PWM(Pin(5), freq=1000)
 ena_right = PWM(Pin(15), freq=1000)
 enb_right = PWM(Pin(2), freq=1000)
 
-SPEED = 700
+SPEED = 500
 
 # ---------------- LEDS ----------------
-led1 = Pin(13, Pin.OUT)
-led2 = Pin(12, Pin.OUT)
-led3 = Pin(14, Pin.OUT)
-led4 = Pin(27, Pin.OUT)
+led1 = Pin(13, Pin.OUT) #Brown
+led2 = Pin(12, Pin.OUT) #White
+led3 = Pin(14, Pin.OUT) #Orange
+led4 = Pin(27, Pin.OUT) #Red
 
 leds = [led1, led2, led3, led4]
 
@@ -67,15 +67,15 @@ def stop():
 
 # ---------------- SMOOTH START ----------------
 def ramp_up():
-    enb_left.duty(700)
-    enb_right.duty(700)
+    enb_left.duty(500)
+    enb_right.duty(500)
     time.sleep(0.08)
 
-    ena_left.duty(700)
-    ena_right.duty(700)
+    ena_left.duty(500)
+    ena_right.duty(500)
     time.sleep(0.08)
 
-    for sp in range(700, SPEED, 60):
+    for sp in range(500, SPEED, 60):
         ena_left.duty(sp)
         enb_left.duty(sp)
         ena_right.duty(sp)
