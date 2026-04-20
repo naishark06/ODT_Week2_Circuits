@@ -5,17 +5,17 @@ import time
 import select
 
 # ---------------- MOTOR PINS ----------------
-LF_fwd = Pin(32, Pin.OUT)
-LF_back = Pin(33, Pin.OUT)
+RF_fwd = Pin(32, Pin.OUT) #right front
+RF_back = Pin(33, Pin.OUT) #right front
 
-LB_fwd = Pin(25, Pin.OUT)
-LB_back = Pin(26, Pin.OUT)
+RB_fwd = Pin(25, Pin.OUT) #right back
+RB_back = Pin(26, Pin.OUT) #right back
 
-RF_fwd = Pin(18, Pin.OUT)
-RF_back = Pin(19, Pin.OUT)
+LB_fwd = Pin(18, Pin.OUT) #left back
+LB_back = Pin(19, Pin.OUT) #left back
 
-RB_fwd = Pin(21, Pin.OUT)
-RB_back = Pin(22, Pin.OUT)
+LF_fwd = Pin(21, Pin.OUT) #left front
+LF_back = Pin(22, Pin.OUT) #left front
 
 # ---------------- PWM ----------------
 ena_left = PWM(Pin(23), freq=1000)
@@ -24,7 +24,7 @@ enb_left = PWM(Pin(5), freq=1000)
 ena_right = PWM(Pin(15), freq=1000)
 enb_right = PWM(Pin(2), freq=1000)
 
-SPEED = 1000
+SPEED = 700
 
 # ---------------- LEDS ----------------
 led1 = Pin(13, Pin.OUT)
@@ -166,7 +166,10 @@ def forward():
     RF_fwd.value(1); RF_back.value(0)
     RB_fwd.value(1); RB_back.value(0)
 
-    ramp_up()
+    ena_left.duty(SPEED)
+    enb_left.duty(SPEED)
+    ena_right.duty(SPEED)
+    enb_right.duty(SPEED)
 
 def backward():
     LF_fwd.value(0); LF_back.value(1)
@@ -181,8 +184,8 @@ def backward():
 
 def left():
     left_indicator()
-    LF_fwd.value(0); LF_back.value(1)
-    LB_fwd.value(0); LB_back.value(1)
+    LF_fwd.value(1); LF_back.value(0)
+    LB_fwd.value(0); LB_back.value(0)
     RF_fwd.value(1); RF_back.value(0)
     RB_fwd.value(1); RB_back.value(0)
     ramp_up()
@@ -191,8 +194,8 @@ def right():
     right_indicator()
     LF_fwd.value(1); LF_back.value(0)
     LB_fwd.value(1); LB_back.value(0)
-    RF_fwd.value(0); RF_back.value(1)
-    RB_fwd.value(0); RB_back.value(1)
+    RF_fwd.value(1); RF_back.value(0)
+    RB_fwd.value(0); RB_back.value(0)
     ramp_up()
 
 # ---------------- WIFI ----------------
@@ -236,11 +239,16 @@ while True:
         forward()
 
     elif mode == "BACKWARD":
-        backward()
         dist = get_distance()
         print(dist)
-        parking_buzzer(dist)
-        reverse_led_blink()
+
+        if dist <= 5:
+            stop()
+            buzzer.on()
+        else:
+            backward()
+            parking_buzzer(dist)
+            reverse_led_blink()
 
     elif mode == "LEFT":
         left()
